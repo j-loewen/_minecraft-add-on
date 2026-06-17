@@ -29,5 +29,8 @@
             "entry": "scripts/main.js",
             "version": "1.0.0"
         }
-    ]
+    ],
+    "metadata": {
+        "product_type": "addon"
+    }
 }
