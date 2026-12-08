@@ -1,9 +1,0 @@
-{
-    "resource_pack_name": "pack.name",
-    "texture_name": "atlas.items",
-    "texture_data": {
-        "byteforgelabs:survival_essentials_guidebook": {
-            "textures": "textures/items/guidebook"
-        }
-    }
-}

@@ -1,19 +1,19 @@
 import { argv, parallel, series, task, tscTask } from "just-scripts";
 import {
-  BundleTaskParameters,
-  CopyTaskParameters,
-  bundleTask,
-  cleanTask,
-  cleanCollateralTask,
-  copyTask,
-  coreLint,
-  mcaddonTask,
-  setupEnvironment,
-  ZipTaskParameters,
-  STANDARD_CLEAN_PATHS,
-  DEFAULT_CLEAN_DIRECTORIES,
-  getOrThrowFromProcess,
-  watchTask,
+    BundleTaskParameters,
+    CopyTaskParameters,
+    bundleTask,
+    cleanTask,
+    cleanCollateralTask,
+    copyTask,
+    coreLint,
+    mcaddonTask,
+    setupEnvironment,
+    ZipTaskParameters,
+    STANDARD_CLEAN_PATHS,
+    DEFAULT_CLEAN_DIRECTORIES,
+    getOrThrowFromProcess,
+    watchTask
 } from "@minecraft/core-build-tasks";
 import path from "path";
 
@@ -22,23 +22,23 @@ setupEnvironment(path.resolve(__dirname, ".env"));
 const projectName = getOrThrowFromProcess("PROJECT_NAME");
 
 const bundleTaskOptions: BundleTaskParameters = {
-  entryPoint: path.join(__dirname, "./scripts/main.ts"),
-  external: ["@minecraft/server", "@minecraft/server-ui"],
-  outfile: path.resolve(__dirname, "./dist/scripts/main.js"),
-  minifyWhitespace: false,
-  sourcemap: true,
-  outputSourcemapPath: path.resolve(__dirname, "./dist/debug"),
+    entryPoint: path.join(__dirname, "./scripts/main.ts"),
+    external: ["@minecraft/server", "@minecraft/server-ui"],
+    outfile: path.resolve(__dirname, "./dist/scripts/main.js"),
+    minifyWhitespace: false,
+    sourcemap: true,
+    outputSourcemapPath: path.resolve(__dirname, "./dist/debug")
 };
 
 const copyTaskOptions: CopyTaskParameters = {
-  copyToBehaviorPacks: [`./behavior_packs/${projectName}`],
-  copyToScripts: ["./dist/scripts"],
-  copyToResourcePacks: [`./resource_packs/${projectName}`],
+    copyToBehaviorPacks: [`./behavior_pack/${projectName}`],
+    copyToScripts: ["./dist/scripts"],
+    copyToResourcePacks: [`./resource_pack/${projectName}`]
 };
 
 const mcaddonTaskOptions: ZipTaskParameters = {
-  ...copyTaskOptions,
-  outputFile: `./dist/packages/${projectName}.mcaddon`,
+    ...copyTaskOptions,
+    outputFile: `./dist/packages/${projectName}.mcaddon`
 };
 
 // Lint
@@ -59,13 +59,7 @@ task("copyArtifacts", copyTask(copyTaskOptions));
 task("package", series("clean-collateral", "copyArtifacts"));
 
 // Local Deploy used for deploying local changes directly to output via the bundler. It does a full build and package first just in case.
-task(
-  "local-deploy",
-  watchTask(
-    ["scripts/**/*.ts", "behavior_packs/**/*.{json,lang,png}", "resource_packs/**/*.{json,lang,png}"],
-    series("clean-local", "build", "package")
-  )
-);
+task("local-deploy", watchTask(["scripts/**/*.ts", "behavior_pack/**/*.{json,lang,png}", "resource_pack/**/*.{json,lang,png}"], series("clean-local", "build", "package")));
 
 // Mcaddon
 task("createMcaddonFile", mcaddonTask(mcaddonTaskOptions));

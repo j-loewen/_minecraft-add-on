@@ -9,10 +9,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const FILES_TO_PROCESS = [
     "package.json",
     ".env",
-    "behavior_packs/addon/manifest.json",
-    "behavior_packs/addon/texts/en_US.lang",
-    "resource_packs/addon/manifest.json",
-    "resource_packs/addon/texts/en_US.lang"
+    "behavior_pack/addon/manifest.json",
+    "behavior_pack/addon/texts/en_US.lang",
+    "resource_pack/addon/manifest.json",
+    "resource_pack/addon/texts/en_US.lang"
 ];
 
 function ask(rl, question) {
@@ -39,18 +39,26 @@ function cleanName(name) {
 }
 
 async function main() {
-    const rl = createInterface({ input: process.stdin, output: process.stdout });
-
     console.log("\n=== Minecraft Add-on Setup ===\n");
 
-    const name = await prompt(rl, "Add-on Name        [ADDON-NAME]");
-
-    const description = await prompt(rl, "Add-on Description [ADDON-DESCRIPTION]");
-    const author = await prompt(rl, "Add-on Author      [ADDON-AUTHOR]");
+    // Non-interactive use: node setup.mjs "<name>" "<description>" "<author>"
+    const args = process.argv.slice(2).map((arg) => arg.trim());
+    let name, description, author;
+    if (args.length > 0) {
+        [name, description, author] = args;
+        if (!name || !description || !author) {
+            console.error('Usage: node setup.mjs "<name>" "<description>" "<author>" (or no arguments to be prompted)');
+            process.exit(1);
+        }
+    } else {
+        const rl = createInterface({ input: process.stdin, output: process.stdout });
+        name = await prompt(rl, "Add-on Name        [ADDON-NAME]");
+        description = await prompt(rl, "Add-on Description [ADDON-DESCRIPTION]");
+        author = await prompt(rl, "Add-on Author      [ADDON-AUTHOR]");
+        rl.close();
+    }
 
     const cleanedName = cleanName(name);
-
-    rl.close();
 
     const behaviorUUID = randomUUID();
     const resourceUUID = randomUUID();
@@ -74,6 +82,7 @@ async function main() {
         }
         const original = content;
         content = content.replaceAll("[ADDON-NAME]", name);
+        content = content.replaceAll("[ADDON-NAME-CLEAN]", cleanedName);
         content = content.replaceAll("[ADDON-DESCRIPTION]", description);
         content = content.replaceAll("[ADDON-AUTHOR]", author);
         content = content.replaceAll("[ADDON-BEHAVIOR-UUID]", behaviorUUID);
@@ -92,30 +101,30 @@ async function main() {
     }
 
     // Rename addon folders
-    const bpOld = resolve(__dirname, "behavior_packs", "addon");
-    const bpNew = resolve(__dirname, "behavior_packs", cleanedName);
+    const bpOld = resolve(__dirname, "behavior_pack", "addon");
+    const bpNew = resolve(__dirname, "behavior_pack", cleanedName);
     if (existsSync(bpOld) && !existsSync(bpNew)) {
         try {
             renameSync(bpOld, bpNew);
-            console.log(`Renamed: behavior_packs/addon → behavior_packs/${cleanedName}`);
+            console.log(`Renamed: behavior_pack/addon → behavior_pack/${cleanedName}`);
         } catch (e) {
-            console.warn(`Failed to rename behavior_packs/addon: ${e.message}`);
+            console.warn(`Failed to rename behavior_pack/addon: ${e.message}`);
         }
     } else if (existsSync(bpNew)) {
-        console.warn(`behavior_packs/${cleanedName} already exists, not renamed.`);
+        console.warn(`behavior_pack/${cleanedName} already exists, not renamed.`);
     }
 
-    const rpOld = resolve(__dirname, "resource_packs", "addon");
-    const rpNew = resolve(__dirname, "resource_packs", cleanedName);
+    const rpOld = resolve(__dirname, "resource_pack", "addon");
+    const rpNew = resolve(__dirname, "resource_pack", cleanedName);
     if (existsSync(rpOld) && !existsSync(rpNew)) {
         try {
             renameSync(rpOld, rpNew);
-            console.log(`Renamed: resource_packs/addon → resource_packs/${cleanedName}`);
+            console.log(`Renamed: resource_pack/addon → resource_pack/${cleanedName}`);
         } catch (e) {
-            console.warn(`Failed to rename resource_packs/addon: ${e.message}`);
+            console.warn(`Failed to rename resource_pack/addon: ${e.message}`);
         }
     } else if (existsSync(rpNew)) {
-        console.warn(`resource_packs/${cleanedName} already exists, not renamed.`);
+        console.warn(`resource_pack/${cleanedName} already exists, not renamed.`);
     }
 
     console.log("\nSetup complete.");
